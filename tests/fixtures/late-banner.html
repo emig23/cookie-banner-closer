@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Late banner fixture</title>
+    <style>
+      .banner {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Late banner fixture</h1>
+      <p>A OneTrust banner is added 1.5 seconds after load.</p>
+    </main>
+    <script>
+      setTimeout(() => {
+        document.body.insertAdjacentHTML(
+          'beforeend',
+          `<div id="onetrust-consent-sdk">
+            <div id="onetrust-banner-sdk" class="banner">
+              <p>We use cookies.</p>
+              <button id="onetrust-reject-all-handler">Reject All</button>
+              <button id="onetrust-accept-btn-handler">Accept All</button>
+            </div>
+          </div>`,
+        );
+      }, 1500);
+    </script>
+  </body>
+</html>
