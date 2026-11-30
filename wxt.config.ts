@@ -4,8 +4,8 @@ import { defineConfig } from 'wxt';
 export default defineConfig({
   manifest: {
     name: 'Cookie Banner Closer',
-    permissions: ['storage'],
-    // needed for the toolbar badge until the popup exists
+    // activeTab: the popup can read the current site only when opened
+    permissions: ['storage', 'activeTab'],
     action: { default_title: 'Cookie Banner Closer' },
   },
 });

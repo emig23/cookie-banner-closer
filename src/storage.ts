@@ -1,9 +1,12 @@
 import { storage } from 'wxt/utils/storage';
 
+export type Theme = 'system' | 'dark' | 'light';
+
 export interface Settings {
   enabled: boolean;
   hideNoticeOnly: boolean;
   disabledSites: string[];
+  theme: Theme;
 }
 
 export interface Stats {
@@ -17,6 +20,7 @@ export const DEFAULT_SETTINGS: Settings = {
   enabled: true,
   hideNoticeOnly: true,
   disabledSites: [],
+  theme: 'system',
 };
 
 // sync follows the user across computers

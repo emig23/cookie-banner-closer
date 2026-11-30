@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cookie Banner Closer</title>
+  </head>
+  <body>
+    <header class="header">
+      <span class="title">Cookie Banner Closer</span>
+      <div class="header-end">
+        <span class="label">ON/OFF</span>
+        <button
+          id="enabled"
+          class="switch"
+          type="button"
+          aria-label="Turn the extension on or off"
+          aria-pressed="true"
+        >
+          <span class="knob"></span>
+        </button>
+      </div>
+    </header>
+
+    <main id="content" class="content">
+      <section class="page">
+        <span class="eyebrow">This page</span>
+        <span id="site" class="site"></span>
+        <div class="status">
+          <span id="status-dot" class="dot"></span>
+          <span id="status-text"></span>
+        </div>
+      </section>
+
+      <button id="site-toggle" class="button" type="button">
+        Turn off for this site
+      </button>
+
+      <hr class="divider" />
+
+      <div class="totals">
+        <div class="card">
+          <span id="rejected-count" class="number">0</span>
+          <span class="muted">Rejected</span>
+        </div>
+        <div class="card">
+          <span id="hidden-count" class="number">0</span>
+          <span class="muted">Hidden</span>
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <div class="setting">
+        <div class="setting-text">
+          <span>Hide notice-only popups</span>
+          <span class="muted">When there is no reject option</span>
+        </div>
+        <button
+          id="hide-notice"
+          class="switch"
+          type="button"
+          aria-label="Hide notice-only popups"
+          aria-pressed="true"
+        >
+          <span class="knob"></span>
+        </button>
+      </div>
+
+      <div class="setting">
+        <span>Toggle Brightness</span>
+        <button
+          id="brightness"
+          class="switch"
+          type="button"
+          aria-label="Toggle Brightness"
+          aria-pressed="true"
+        >
+          <span class="knob"></span>
+        </button>
+      </div>
+    </main>
+
+    <footer id="reload-bar" class="reload-bar" hidden>
+      <span class="muted">Applies on next page load</span>
+      <button id="reload" class="primary" type="button">Reload page</button>
+    </footer>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
