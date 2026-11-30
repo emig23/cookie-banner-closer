@@ -81,6 +81,31 @@ describe('known consent platforms', () => {
   });
 });
 
+describe('hide targets', () => {
+  it('uses the platform wrapper so the dark overlay is hidden too', () => {
+    loadFixture('onetrust.html');
+    expect(detect()?.hideTargets.map((el) => el.id)).toEqual([
+      'onetrust-consent-sdk',
+    ]);
+  });
+
+  it('includes a backdrop that wraps a custom modal', () => {
+    loadFixture('generic-modal.html');
+    const result = detect();
+
+    expect(result?.banner.className).toBe('box');
+    expect(result?.hideTargets[0]?.className).toBe('backdrop');
+  });
+
+  it('ignores a platform banner whose buttons are all hidden', () => {
+    loadFixture('onetrust.html');
+    for (const button of document.querySelectorAll('button')) {
+      button.style.display = 'none';
+    }
+    expect(detect()).toBeNull();
+  });
+});
+
 describe('text fallback', () => {
   it('finds a reject button in a fixed cookie banner', () => {
     loadFixture('generic-reject.html');
@@ -88,7 +113,7 @@ describe('text fallback', () => {
 
     expect(result?.source).toBe('heuristic');
     expect(result?.cmpId).toBeNull();
-    expect(result?.rejectButton?.textContent).toBe('Reject all');
+    expect(result?.rejectButton?.textContent?.trim()).toBe('Reject all');
     expect(result?.banner.classList.contains('banner')).toBe(true);
   });
 
@@ -118,14 +143,46 @@ describe('text fallback', () => {
   });
 });
 
-describe('false positives', () => {
-  it('ignores "Decline" and "No thanks" outside cookie banners', () => {
-    loadFixture('no-banner.html');
-    expect(detect()).toBeNull();
+describe('notice-only banners', () => {
+  it('detects a cookie banner that only has accept-style buttons', () => {
+    loadFixture('accept-only.html');
+    const result = detect();
+
+    expect(result?.source).toBe('heuristic');
+    expect(result?.rejectButton).toBeNull();
+    expect(result?.necessaryButton).toBeNull();
+    expect(result?.hideTargets).toEqual([result?.banner]);
   });
 
-  it('returns nothing for a banner with no reject or necessary button', () => {
-    loadFixture('accept-only.html');
+  it('detects a Usercentrics US banner with only an OK button', () => {
+    document.body.innerHTML = '<aside id="usercentrics-cmp-ui"></aside>';
+    const shadow = document
+      .getElementById('usercentrics-cmp-ui')!
+      .attachShadow({ mode: 'open' });
+    shadow.innerHTML = `
+      <div>
+        <p>We use cookies.</p>
+        <button id="uc-ccpa-ok-button" data-action-type="save">Accept</button>
+      </div>`;
+
+    const result = detect();
+
+    expect(result?.cmpId).toBe('usercentrics-v3');
+    expect(result?.rejectButton).toBeNull();
+  });
+
+  it('ignores an empty Usercentrics container after the user chose', () => {
+    document.body.innerHTML = '<aside id="usercentrics-cmp-ui"></aside>';
+    document
+      .getElementById('usercentrics-cmp-ui')!
+      .attachShadow({ mode: 'open' });
+    expect(detect()).toBeNull();
+  });
+});
+
+describe('false positives', () => {
+  it('ignores "Decline", "No thanks" and "OK" outside cookie banners', () => {
+    loadFixture('no-banner.html');
     expect(detect()).toBeNull();
   });
 

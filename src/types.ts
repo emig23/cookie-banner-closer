@@ -4,12 +4,16 @@ export interface CmpRule {
   banner: string[];
   reject: string[];
   necessary: string[];
+  accept: string[];
+  hide?: string[];
+  context?: 'top' | 'frame';
 }
 
 export interface PhraseSet {
   lang: string;
   reject: string[];
   necessary: string[];
+  accept: string[];
   bannerKeywords: string[];
   payWall: string[];
 }
@@ -21,4 +25,5 @@ export interface Detection {
   banner: HTMLElement;
   rejectButton: HTMLElement | null;
   necessaryButton: HTMLElement | null;
+  hideTargets: HTMLElement[];
 }

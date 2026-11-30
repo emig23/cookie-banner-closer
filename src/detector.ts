@@ -20,14 +20,35 @@ const MAX_BUTTON_TEXT_LENGTH = 60;
 
 const CONTAINER_NAME_PATTERN = /cookie|consent|gdpr|cmp/i;
 
+export interface DetectOptions {
+  phrases?: PhraseSet;
+  rules?: CmpRule[];
+  topFrame?: boolean;
+}
+
 // known platforms first, then text fallback. never clicks anything
 export function detect(
   doc: Document = document,
-  phrases: PhraseSet = en,
-  rules: CmpRule[] = cmpRules,
+  options: DetectOptions = {},
 ): Detection | null {
+  const {
+    phrases = en,
+    rules = cmpRules,
+    topFrame = doc.defaultView === doc.defaultView?.top,
+  } = options;
+
+  const context = topFrame ? 'top' : 'frame';
+  const activeRules = rules.filter(
+    (rule) => (rule.context ?? 'top') === context,
+  );
   const roots = collectRoots(doc);
-  return detectKnownCmp(roots, rules, phrases) ?? detectByText(roots, phrases);
+
+  const known = detectKnownCmp(roots, activeRules, phrases);
+  if (known || !topFrame) {
+    return known;
+  }
+  // text fallback only in the top page, iframes are mostly ads
+  return detectByText(roots, phrases);
 }
 
 // layer 1: known platforms
@@ -47,13 +68,32 @@ export function detectKnownCmp(
     const canUse = (el: HTMLElement) =>
       isUsable(el) && !isPayWall(getButtonText(el), phrases);
 
+    const rejectButton = firstMatch(bannerRoots, rule.reject, canUse);
+    const necessaryButton = firstMatch(bannerRoots, rule.necessary, canUse);
+
+    // if the rule knows its buttons, one must be showing
+    const knownButtons = [...rule.reject, ...rule.necessary, ...rule.accept];
+    if (
+      knownButtons.length > 0 &&
+      !rejectButton &&
+      !necessaryButton &&
+      !firstMatch(bannerRoots, knownButtons, isUsable)
+    ) {
+      continue;
+    }
+
+    const hideTargets = rule.hide
+      ? rule.hide.flatMap((selector) => queryAll(roots, selector))
+      : [banner];
+
     return {
       source: 'cmp',
       cmpId: rule.id,
       cmpName: rule.name,
       banner,
-      rejectButton: firstMatch(bannerRoots, rule.reject, canUse),
-      necessaryButton: firstMatch(bannerRoots, rule.necessary, canUse),
+      rejectButton,
+      necessaryButton,
+      hideTargets: hideTargets.length > 0 ? hideTargets : [banner],
     };
   }
   return null;
@@ -66,11 +106,16 @@ export function detectByText(
 ): Detection | null {
   const rejectPhrases = new Set(phrases.reject);
   const necessaryPhrases = new Set(phrases.necessary);
+  const acceptPhrases = new Set(phrases.accept);
 
   // matching buttons grouped by banner
   const found = new Map<
     HTMLElement,
-    { reject: HTMLElement | null; necessary: HTMLElement | null }
+    {
+      reject: HTMLElement | null;
+      necessary: HTMLElement | null;
+      accept: HTMLElement | null;
+    }
   >();
 
   for (const button of queryAll(roots, BUTTON_SELECTOR)) {
@@ -80,12 +125,17 @@ export function detectByText(
     }
 
     const text = normalizeText(rawText);
-    const isReject = rejectPhrases.has(text);
-    const isNecessary = !isReject && necessaryPhrases.has(text);
-    if (!isReject && !isNecessary) {
+    const kind = rejectPhrases.has(text)
+      ? 'reject'
+      : necessaryPhrases.has(text)
+        ? 'necessary'
+        : acceptPhrases.has(text)
+          ? 'accept'
+          : null;
+    if (!kind || !isUsable(button)) {
       continue;
     }
-    if (isPayWall(rawText, phrases) || !isUsable(button)) {
+    if (kind !== 'accept' && isPayWall(rawText, phrases)) {
       continue;
     }
 
@@ -94,21 +144,21 @@ export function detectByText(
       continue;
     }
 
-    const entry = found.get(banner) ?? { reject: null, necessary: null };
-    if (isReject && !entry.reject) {
-      entry.reject = button;
-    }
-    if (isNecessary && !entry.necessary) {
-      entry.necessary = button;
-    }
+    const entry = found.get(banner) ?? {
+      reject: null,
+      necessary: null,
+      accept: null,
+    };
+    entry[kind] ??= button;
     found.set(banner, entry);
   }
 
-  // prefer reject over necessary-only
+  // reject first, then necessary-only, then notice-only
   const entries = [...found.entries()];
   const best =
     entries.find(([, buttons]) => buttons.reject) ??
-    entries.find(([, buttons]) => buttons.necessary);
+    entries.find(([, buttons]) => buttons.necessary) ??
+    entries.find(([, buttons]) => buttons.accept);
   if (!best) {
     return null;
   }
@@ -121,6 +171,7 @@ export function detectByText(
     banner,
     rejectButton: buttons.reject,
     necessaryButton: buttons.necessary,
+    hideTargets: [expandToWrapper(banner)],
   };
 }
 
@@ -142,6 +193,24 @@ export function findBannerContainer(
     node = parentAcrossShadow(node);
   }
   return null;
+}
+
+// include a dark backdrop that wraps the banner and has no other content
+export function expandToWrapper(banner: HTMLElement): HTMLElement {
+  const text = (el: Element) => (el.textContent ?? '').trim();
+  let current = banner;
+  let parent = current.parentElement;
+
+  while (
+    parent &&
+    parent !== parent.ownerDocument.body &&
+    looksLikeContainer(parent) &&
+    text(parent) === text(current)
+  ) {
+    current = parent;
+    parent = current.parentElement;
+  }
+  return current;
 }
 
 function looksLikeContainer(el: HTMLElement): boolean {

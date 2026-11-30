@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Custom cookie modal with backdrop fixture</title>
+    <style>
+      body {
+        overflow: hidden;
+      }
+      .backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Custom cookie modal with backdrop fixture</h1>
+      <p>Test page for the Cookie Banner Closer detector.</p>
+    </main>
+    <div class="backdrop">
+      <div class="box" role="dialog" aria-modal="true">
+        <p>We use cookies to personalise content.</p>
+        <button type="button">Decline all</button>
+        <button type="button">Accept all</button>
+      </div>
+    </div>
+  </body>
+</html>

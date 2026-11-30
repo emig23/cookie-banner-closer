@@ -1,7 +1,6 @@
 import type { CmpRule } from '../types';
 
 // selectors checked against duckduckgo/autoconsent (MPL-2.0), nov 2026
-// sourcepoint and trustarc iframe banners come in phase 2
 export const cmpRules: CmpRule[] = [
   {
     id: 'onetrust',
@@ -9,6 +8,8 @@ export const cmpRules: CmpRule[] = [
     banner: ['#onetrust-banner-sdk'],
     reject: ['#onetrust-reject-all-handler', '.ot-pc-refuse-all-handler'],
     necessary: [],
+    accept: ['#onetrust-accept-btn-handler'],
+    hide: ['#onetrust-consent-sdk'],
   },
   {
     id: 'cookiebot',
@@ -19,6 +20,11 @@ export const cmpRules: CmpRule[] = [
       '#CybotCookiebotDialogBodyLevelButtonLevelOptinDeclineAll',
     ],
     necessary: [],
+    accept: [
+      '#CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll',
+      '#CybotCookiebotDialogBodyButtonAccept',
+    ],
+    hide: ['#CybotCookiebotDialog', '#CybotCookiebotDialogBodyUnderlay'],
   },
   {
     id: 'didomi',
@@ -29,6 +35,8 @@ export const cmpRules: CmpRule[] = [
       '.didomi-continue-without-agreeing',
     ],
     necessary: [],
+    accept: ['#didomi-notice-agree-button'],
+    hide: ['#didomi-host'],
   },
   {
     id: 'quantcast',
@@ -36,6 +44,8 @@ export const cmpRules: CmpRule[] = [
     banner: ['#qc-cmp2-ui'],
     reject: ['#disagree-btn'],
     necessary: [],
+    accept: ['.qc-cmp2-summary-buttons button[mode="primary"]'],
+    hide: ['#qc-cmp2-container'],
   },
   {
     id: 'trustarc',
@@ -47,6 +57,8 @@ export const cmpRules: CmpRule[] = [
       '.trustarc-declineall-btn',
     ],
     necessary: [],
+    accept: ['#truste-consent-button'],
+    hide: ['#truste-consent-track', '.truste_overlay', '.truste_box_overlay'],
   },
   {
     id: 'usercentrics',
@@ -55,5 +67,16 @@ export const cmpRules: CmpRule[] = [
     banner: ['[data-testid="uc-container"]'],
     reject: ['[data-testid="uc-deny-all-button"]'],
     necessary: [],
+    accept: ['[data-testid="uc-accept-all-button"]'],
+    hide: ['#usercentrics-root'],
+  },
+  {
+    id: 'usercentrics-v3',
+    name: 'Usercentrics',
+    banner: ['#usercentrics-cmp-ui'],
+    reject: ['[data-action-type="deny"]'],
+    necessary: [],
+    // us (ccpa) banners only have this one
+    accept: ['[data-action-type="accept"]', '#uc-ccpa-ok-button'],
   },
 ];
