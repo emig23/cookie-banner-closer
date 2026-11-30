@@ -80,6 +80,15 @@ export const cmpRules: CmpRule[] = [
     accept: ['[data-action-type="accept"]', '#uc-ccpa-ok-button'],
   },
   {
+    id: 'osano',
+    name: 'Osano',
+    banner: ['.osano-cm-dialog'],
+    reject: ['.osano-cm-denyAll', '.osano-cm-deny'],
+    necessary: [],
+    accept: ['.osano-cm-accept-all', '.osano-cm-accept'],
+    hide: ['.osano-cm-window'],
+  },
+  {
     // buttons are in an iframe, so the top page only hides the popup
     id: 'sourcepoint',
     name: 'Sourcepoint',

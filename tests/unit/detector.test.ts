@@ -22,6 +22,17 @@ describe('known consent platforms', () => {
     expect(result!.rejectButton?.id).toBe(rejectId);
   });
 
+  it('detects Osano and its "Deny Non-Essential" button', () => {
+    loadFixture('osano.html');
+    const result = detect();
+
+    expect(result?.cmpId).toBe('osano');
+    expect(result?.rejectButton?.textContent?.trim()).toBe(
+      'Deny Non-Essential',
+    );
+    expect(result?.hideTargets[0]?.className).toBe('osano-cm-window');
+  });
+
   it('detects Usercentrics inside a shadow root', () => {
     document.body.innerHTML = '<div id="usercentrics-root"></div>';
     const shadow = document
@@ -131,6 +142,19 @@ describe('text fallback', () => {
 
     expect(result?.banner.className).toBe('site-cookie-notice');
     expect((result?.rejectButton as HTMLInputElement).value).toBe('Decline');
+  });
+
+  it('treats "Deny Non-Essential" as a reject button', () => {
+    document.body.innerHTML = `
+      <div style="position: fixed">
+        <p>We use cookies.</p>
+        <button>Accept</button>
+        <button>Deny Non-Essential</button>
+      </div>`;
+    const result = detect();
+
+    expect(result?.source).toBe('heuristic');
+    expect(result?.rejectButton?.textContent).toBe('Deny Non-Essential');
   });
 
   it('prefers a known platform over the text fallback', () => {
