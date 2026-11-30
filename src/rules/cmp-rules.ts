@@ -79,4 +79,23 @@ export const cmpRules: CmpRule[] = [
     // us (ccpa) banners only have this one
     accept: ['[data-action-type="accept"]', '#uc-ccpa-ok-button'],
   },
+  {
+    // buttons are in an iframe, so the top page only hides the popup
+    id: 'sourcepoint',
+    name: 'Sourcepoint',
+    banner: ['body > div[id^="sp_message_container_"]'],
+    reject: [],
+    necessary: [],
+    accept: [],
+  },
+  {
+    // runs inside sourcepoint's iframe, the whole frame is the banner
+    id: 'sourcepoint-frame',
+    name: 'Sourcepoint',
+    banner: ['body'],
+    reject: ['.sp_choice_type_13'],
+    necessary: [],
+    accept: ['.sp_choice_type_11', '.sp_choice_type_ACCEPT_ALL'],
+    context: 'frame',
+  },
 ];

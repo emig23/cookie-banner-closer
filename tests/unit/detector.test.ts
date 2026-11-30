@@ -180,6 +180,43 @@ describe('notice-only banners', () => {
   });
 });
 
+describe('sourcepoint', () => {
+  it('hides the popup container in the top page', () => {
+    loadFixture('sourcepoint-top.html');
+    const result = detect();
+
+    expect(result?.cmpId).toBe('sourcepoint');
+    expect(result?.rejectButton).toBeNull();
+    expect(result?.hideTargets[0]?.id).toBe('sp_message_container_1294937');
+  });
+
+  it('finds the reject button inside the iframe', () => {
+    loadFixture('sourcepoint-frame.html');
+    const result = detect(document, { topFrame: false });
+
+    expect(result?.cmpId).toBe('sourcepoint-frame');
+    expect(result?.rejectButton?.textContent?.trim()).toBe('Reject All');
+  });
+
+  it('finds no button to click in a notice-only iframe', () => {
+    loadFixture('sourcepoint-frame-notice.html');
+    const result = detect(document, { topFrame: false });
+
+    expect(result?.cmpId).toBe('sourcepoint-frame');
+    expect(result?.rejectButton).toBeNull();
+  });
+
+  it('only uses iframe rules inside iframes', () => {
+    loadFixture('sourcepoint-frame.html');
+    expect(detect(document, { topFrame: true })?.cmpId).not.toBe(
+      'sourcepoint-frame',
+    );
+
+    loadFixture('generic-reject.html');
+    expect(detect(document, { topFrame: false })).toBeNull();
+  });
+});
+
 describe('false positives', () => {
   it('ignores "Decline", "No thanks" and "OK" outside cookie banners', () => {
     loadFixture('no-banner.html');
