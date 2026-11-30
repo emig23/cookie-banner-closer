@@ -28,9 +28,9 @@ export const statsItem = storage.defineItem<Stats>('local:stats', {
   fallback: { rejected: 0, hidden: 0 },
 });
 
-// cleared when the browser closes
-export const tabCountsItem = storage.defineItem<Record<string, number>>(
-  'session:tabCounts',
+// what was counted on each tab's current page, cleared when the browser closes
+export const tabOutcomesItem = storage.defineItem<Record<string, Outcome>>(
+  'session:tabOutcomes',
   { fallback: {} },
 );
 
@@ -74,31 +74,45 @@ export function setSiteDisabled(
   });
 }
 
-export function recordOutcome(outcome: Outcome): Promise<Stats> {
+export type PageChange = 'added' | 'upgraded' | 'unchanged';
+
+// one banner per page. sourcepoint reports from both the page and its
+// iframe, so a later reject replaces an earlier hide instead of adding one
+export function recordPageOutcome(
+  tabId: number,
+  outcome: Outcome,
+): Promise<PageChange> {
   return serialize(async () => {
-    const stats = await statsItem.getValue();
-    const next = { ...stats, [outcome]: stats[outcome] + 1 };
-    await statsItem.setValue(next);
-    return next;
+    const outcomes = await tabOutcomesItem.getValue();
+    const previous = outcomes[tabId];
+    // copy, so the shared fallback object is never changed
+    const stats = { ...(await statsItem.getValue()) };
+
+    let change: PageChange;
+    if (!previous) {
+      change = 'added';
+      stats[outcome] += 1;
+    } else if (previous === 'hidden' && outcome === 'rejected') {
+      change = 'upgraded';
+      stats.hidden = Math.max(0, stats.hidden - 1);
+      stats.rejected += 1;
+    } else {
+      return 'unchanged';
+    }
+
+    await statsItem.setValue(stats);
+    await tabOutcomesItem.setValue({ ...outcomes, [tabId]: outcome });
+    return change;
   });
 }
 
-export function incrementTabCount(tabId: number): Promise<number> {
+export function clearTab(tabId: number): Promise<void> {
   return serialize(async () => {
-    const counts = await tabCountsItem.getValue();
-    const count = (counts[tabId] ?? 0) + 1;
-    await tabCountsItem.setValue({ ...counts, [tabId]: count });
-    return count;
-  });
-}
-
-export function clearTabCount(tabId: number): Promise<void> {
-  return serialize(async () => {
-    const counts = await tabCountsItem.getValue();
-    if (tabId in counts) {
-      const rest = { ...counts };
+    const outcomes = await tabOutcomesItem.getValue();
+    if (tabId in outcomes) {
+      const rest = { ...outcomes };
       delete rest[tabId];
-      await tabCountsItem.setValue(rest);
+      await tabOutcomesItem.setValue(rest);
     }
   });
 }
