@@ -39,6 +39,8 @@ Banners from other platforms are found by a text fallback that looks for buttons
 - **No browsing history.** It stores only your settings, two totals (rejected and hidden) and the result for each open tab, which Chrome clears when the browser closes.
 - **The only websites stored** are ones you add to the skip list yourself.
 
+See the full [privacy policy](PRIVACY.md).
+
 ### Permissions
 
 | Permission                              | Why it is needed                                                                               |

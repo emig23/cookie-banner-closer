@@ -1,8 +1,8 @@
 {
   "name": "cookie-banner-closer",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "Automatically rejects cookie consent banners.",
+  "description": "Automatically rejects cookie consent banners and hides the ones that cannot be rejected. Never clicks Accept.",
   "type": "module",
   "scripts": {
     "dev": "wxt",
